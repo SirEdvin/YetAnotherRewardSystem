@@ -57,7 +57,7 @@ object ClientTestHooks {
         minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0)
         minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(0.0)
         if (minecraft.levelSource.levelExists(LEVEL_NAME)) {
-            minecraft.createWorldOpenFlows().loadLevel(screen, LEVEL_NAME)
+            reopen(minecraft, screen)
         } else {
             val rules = GameRules().apply {
                 getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null)
@@ -68,9 +68,21 @@ object ClientTestHooks {
                 LEVEL_NAME,
                 LevelSettings("YARS Client Tests", GameType.CREATIVE, false, Difficulty.EASY, true, rules, WorldDataConfiguration.DEFAULT),
                 WorldOptions(0L, false, false),
-            ) { it.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions() }
+                { it.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions() },
+                //? if >=1.21 {
+                /*screen,
+                *///?}
+            )
         }
         return true
+    }
+
+    private fun reopen(minecraft: Minecraft, screen: Screen) {
+        //? if >=1.21 {
+        /*minecraft.createWorldOpenFlows().openWorld(LEVEL_NAME) { minecraft.setScreen(screen) }
+        *///?} else {
+        minecraft.createWorldOpenFlows().loadLevel(screen, LEVEL_NAME)
+        //?}
     }
 
     @JvmStatic
@@ -114,14 +126,14 @@ object ClientTestHooks {
             Minecraft.getInstance().execute {
                 Minecraft.getInstance().level?.disconnect()
                 Minecraft.getInstance().clearLevel()
-                Minecraft.getInstance().createWorldOpenFlows().loadLevel(TitleScreen(), LEVEL_NAME)
+                reopen(Minecraft.getInstance(), TitleScreen())
             }
             return
         }
         Minecraft.getInstance().execute {
             Minecraft.getInstance().apply {
                 level?.disconnect()
-                clearLevel()
+                Minecraft.getInstance().clearLevel()
                 stop()
             }
             exitProcess(exitCode)
@@ -137,6 +149,13 @@ object ClientTestHooks {
             it.inventory.clearContent()
         }
         if (!Minecraft.getInstance().isRenderingStable() || startupDelay-- >= 0) return null
+        //? if >=1.21 {
+        /*val runner = GameTestRunner.Builder.fromBatches(
+            net.minecraft.gametest.framework.GameTestBatchFactory.fromTestFunction(GameTestRegistry.getAllTestFunctions(), server.overworld()),
+            server.overworld(),
+        ).newStructureSpawner(net.minecraft.gametest.framework.StructureGridSpawner(BlockPos(0, -60, 0), 1, false)).build()
+        return MultipleTestTracker(runner.testInfos).also {
+        *///?} else {
         return MultipleTestTracker(
             GameTestRunner.runTestBatches(
                 GameTestRunner.groupTestsIntoBatches(GameTestRegistry.getAllTestFunctions()),
@@ -147,13 +166,25 @@ object ClientTestHooks {
                 1,
             ),
         ).also {
+            //?}
             it.addListener(object : GameTestListener {
                 private fun cleanup() = server.playerList.players.forEach(ServerPlayer::closeContainer)
+
+                //? if >=1.21 {
+                /*override fun testPassed(test: GameTestInfo, runner: GameTestRunner) = cleanup()
+                override fun testFailed(test: GameTestInfo, runner: GameTestRunner) = cleanup()
+                override fun testAddedForRerun(test: GameTestInfo, newTest: GameTestInfo, runner: GameTestRunner) = Unit
+                *///?} else {
                 override fun testPassed(test: GameTestInfo) = cleanup()
                 override fun testFailed(test: GameTestInfo) = cleanup()
+
+                //?}
                 override fun testStructureLoaded(test: GameTestInfo) = Unit
             })
             tracker = it
+            //? if >=1.21 {
+            /*runner.start()
+            *///?}
         }
     }
 }

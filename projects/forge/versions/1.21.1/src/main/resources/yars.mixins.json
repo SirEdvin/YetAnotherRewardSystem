@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "site.siredvin.yars.mixins",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": { "defaultRequire": 1 },
+  "mixins": ["MerchantMenuMixin", "MerchantResultSlotMixin", "SlotAccessor"],
+  "client": ["client.MerchantScreenAccessor"]
+}

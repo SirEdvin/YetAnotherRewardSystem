@@ -259,14 +259,18 @@ object YarsTests {
     }
 }
 
-private fun useShopBlock(player: net.minecraft.world.entity.player.Player, shopPos: BlockPos) {
+internal fun useShopBlock(player: net.minecraft.world.entity.player.Player, shopPos: BlockPos) {
     val state = player.level().getBlockState(shopPos)
+    //? if >=1.21 {
+    /*state.useWithoutItem(player.level(), player, BlockHitResult(Vec3.atCenterOf(shopPos), Direction.UP, shopPos, false))
+    *///?} else {
     state.use(
         player.level(),
         player,
         InteractionHand.MAIN_HAND,
         BlockHitResult(Vec3.atCenterOf(shopPos), Direction.UP, shopPos, false),
     )
+    //?}
 }
 
 private fun completeTrade(menu: MerchantMenu, player: net.minecraft.world.entity.player.Player, payment: ItemStack) {

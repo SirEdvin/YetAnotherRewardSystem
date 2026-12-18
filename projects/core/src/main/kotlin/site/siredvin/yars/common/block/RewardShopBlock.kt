@@ -14,6 +14,9 @@ import site.siredvin.yars.common.rewardshop.RewardShopMerchant
 class RewardShopBlock(properties: Properties, override val shopId: ResourceLocation) :
     Block(properties),
     RewardShopTarget {
+    //? if >=1.21 {
+    /*override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hit: BlockHitResult): InteractionResult {
+    *///?} else {
     @Deprecated("Vanilla's Block#use is deprecated in 1.20.1")
     override fun use(
         state: BlockState,
@@ -23,6 +26,7 @@ class RewardShopBlock(properties: Properties, override val shopId: ResourceLocat
         hand: InteractionHand,
         hit: BlockHitResult,
     ): InteractionResult {
+        //?}
         if (!level.isClientSide) RewardShopMerchant(player, pos, shopId).openTradingScreen(player, state.block.name, 1)
         return InteractionResult.sidedSuccess(level.isClientSide)
     }

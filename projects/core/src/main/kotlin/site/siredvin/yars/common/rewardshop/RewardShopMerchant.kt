@@ -86,7 +86,7 @@ class RewardShopMerchant(
                 YarsCore.LOGGER.error("Skipping invalid reward shop trade ${trade.id}", exception)
                 null
             } ?: return@forEach
-            val offer = MerchantOffer(resolved.firstCost, resolved.secondCost ?: ItemStack.EMPTY, resolved.result, 0, 1, 0, 0f)
+            val offer = resolved.offer()
             offers.add(offer)
             trades[offer] = trade.id
         }

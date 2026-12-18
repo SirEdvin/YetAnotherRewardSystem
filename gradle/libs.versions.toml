@@ -39,6 +39,16 @@ kubejs = "2001.6.5-build.20"
 architectury = "9.1.12"
 rhino = "2001.2.3-build.10"
 
+# Minecraft 1.21.1
+neoforge = "21.1.265"
+kff121 = "5.9.0"
+config121 = "21.1.6"
+parchment121 = "2024.11.17"
+kubejs121 = "2101.7.2-build.381"
+rhino121 = "2101.2.7-build.81"
+jade121 = "15.11.0+neoforge"
+jei121 = "19.27.0.340"
+
 # Dev mod dependenceis
 jei = "15.1.0.19"
 rei = "12.1.785"
@@ -55,6 +65,17 @@ testiarium = "2.1.0"
 
 
 [libraries]
+config121 = { module = "fuzs.forgeconfigapiport:forgeconfigapiport-common", version.ref = "config121" }
+config121-api = { module = "fuzs.forgeconfigapiport:forgeconfigapiport-fabric", version.ref = "config121" }
+broccolium121-core = { module = "site.siredvin:broccolium-common-1.21.1", version.ref = "broccolium" }
+broccolium121-forge = { module = "site.siredvin:broccolium-forge-1.21.1", version.ref = "broccolium" }
+testiarium121-core = { module = "site.siredvin:testiarium-core-1.21.1", version.ref = "testiarium" }
+testiarium121-forge = { module = "site.siredvin:testiarium-forge-1.21.1", version.ref = "testiarium" }
+kff121 = { module = "thedarkcolour:kotlinforforge-neoforge", version.ref = "kff121" }
+kubejs121 = { module = "dev.latvian.mods:kubejs-neoforge", version.ref = "kubejs121" }
+rhino121 = { module = "dev.latvian.mods:rhino", version.ref = "rhino121" }
+jade121 = { module = "maven.modrinth:jade", version.ref = "jade121" }
+jei121 = { module = "mezz.jei:jei-1.21.1-neoforge", version.ref = "jei121" }
 # Base libraries
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 # Gradle 9 no longer supplies the launcher; 1.9.2 pairs with Jupiter 5.9.2.

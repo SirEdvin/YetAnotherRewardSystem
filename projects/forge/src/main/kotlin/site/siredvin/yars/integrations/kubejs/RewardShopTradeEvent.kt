@@ -2,14 +2,17 @@ package site.siredvin.yars.integrations.kubejs
 
 import dev.latvian.mods.kubejs.event.EventGroup
 import dev.latvian.mods.kubejs.event.EventHandler
-import dev.latvian.mods.kubejs.event.EventJS
 import dev.latvian.mods.kubejs.script.ScriptType
 import net.minecraft.resources.ResourceLocation
 import site.siredvin.yars.common.rewardshop.DebugShopTrades
 import site.siredvin.yars.common.rewardshop.RewardShopTradeBuilder
 import site.siredvin.yars.common.rewardshop.RewardShopTrades
 
-class RewardShopTradeEvent : EventJS() {
+//? if >=1.21 {
+/*class RewardShopTradeEvent : dev.latvian.mods.kubejs.event.KubeEvent {
+*///?} else {
+class RewardShopTradeEvent : dev.latvian.mods.kubejs.event.EventJS() {
+    //?}
     private val registration = DebugShopTrades.registration()
 
     fun trade(id: String): RewardShopTradeBuilder = registration.trade(id)
@@ -22,24 +25,31 @@ class RewardShopTradeEvent : EventJS() {
 
 @Suppress("DEPRECATION")
 object RewardShopKubeJSEvents {
-    private val group = EventGroup.of("RewardShopEvents")
+    internal val group = EventGroup.of("RewardShopEvents")
     private val trades: EventHandler = group.server("trades") { RewardShopTradeEvent::class.java }
 
+    //? if <1.21 {
     fun register() {
         group.register()
     }
+    //?}
 
     fun postTrades() {
         if (RewardShopTrades.find(ResourceLocation("yars", "debug/shared/basic")) == null) DebugShopTrades.registration().replaceTrades()
         val event = RewardShopTradeEvent()
-        var failed = false
         val errorsBefore = ScriptType.SERVER.console.errors.size
         // KubeJS can return PASS after logging an exception, and skips afterPosted without listeners.
+        //? if >=1.21 {
+        /*val failed = errorsBefore != 0 || trades.post(ScriptType.SERVER, event).type() == dev.latvian.mods.kubejs.event.EventResult.Type.ERROR
+        *///?} else {
+        var failed = false
         val result = trades.post(ScriptType.SERVER, event) { _, _, error ->
             failed = true
             error
         }
-        if (!failed && !result.error() && ScriptType.SERVER.console.errors.size == errorsBefore) {
+        failed = failed || result.error()
+        //?}
+        if (!failed && ScriptType.SERVER.console.errors.size == errorsBefore) {
             try {
                 event.publish()
             } catch (error: IllegalArgumentException) {

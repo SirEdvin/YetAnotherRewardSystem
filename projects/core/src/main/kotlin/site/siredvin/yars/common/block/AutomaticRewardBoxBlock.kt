@@ -26,6 +26,11 @@ class AutomaticRewardBoxBlock(
     @Deprecated("Vanilla's Block#getRenderShape is deprecated in 1.20.1")
     override fun getRenderShape(blockState: BlockState): RenderShape = RenderShape.MODEL
 
+    //? if >=1.21 {
+    /*override fun codec() = simpleCodec { properties -> AutomaticRewardBoxBlock(properties, shopId, entityType) }
+
+    override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hit: BlockHitResult): InteractionResult {
+    *///?} else {
     @Deprecated("Vanilla's Block#use is deprecated in 1.20.1")
     override fun use(
         state: BlockState,
@@ -35,6 +40,7 @@ class AutomaticRewardBoxBlock(
         hand: InteractionHand,
         hit: BlockHitResult,
     ): InteractionResult {
+        //?}
         if (!level.isClientSide && player is ServerPlayer) {
             val box = level.getBlockEntity(pos) as? AutomaticRewardBoxBlockEntity ?: return InteractionResult.FAIL
             if (!box.canOpen(player)) return InteractionResult.FAIL

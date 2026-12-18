@@ -15,42 +15,30 @@ jobs:
     name: Lint and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17 toolchain
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Set up Java 25 Gradle launcher
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Run lints and unit tests
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check shared code and build available production jars
         run: >-
-          timeout --foreground 20m ./gradlew
-          check
-          :core:testModClasses
-          :fabric:testModClasses
-          :forge:testModClasses
-          --stacktrace
-
+          timeout --foreground 20m ./gradlew --no-daemon --stacktrace
+          :spotlessCheck :core:1.20.1:build :core:1.21.1:build
+          :fabric:1.20.1:build :forge:1.20.1:build :forge:1.21.1:build
+          :core:1.20.1:testModClasses :core:1.21.1:testModClasses
+          :fabric:1.20.1:testModClasses :forge:1.20.1:testModClasses :forge:1.21.1:testModClasses
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-reports
-          path: projects/*/build/reports/tests/
-          if-no-files-found: ignore
+          path: projects/core/versions/*/build/reports/tests/
+          if-no-files-found: error
 
   game-tests:
     name: ${{ matrix.name }} GameTests
@@ -61,45 +49,35 @@ jobs:
       matrix:
         include:
           - name: Fabric
-            task: :fabric:runClientGameTest
-            report-directory: projects/fabric/build/test-results
-            run-directory: projects/fabric/run/client-gametest
+            module: fabric
+            game: 1.20.1
           - name: Forge
-            task: :forge:runClientGameTest
-            report-directory: projects/forge/build/test-results
-            run-directory: projects/forge/run/client-gametest
-
+            module: forge
+            game: 1.20.1
+          - name: NeoForge
+            module: forge
+            game: 1.21.1
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17 toolchain
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Set up Java 25 Gradle launcher
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
       - name: Run ${{ matrix.name }} GameTests
         run: >-
           timeout --foreground 15m xvfb-run --auto-servernum
-          ./gradlew ${{ matrix.task }} --stacktrace
-
+          ./gradlew --no-daemon :${{ matrix.module }}:${{ matrix.game }}:runClientGameTest --stacktrace
       - name: Upload ${{ matrix.name }} GameTest reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}-gametest-reports
           path: |
-            ${{ matrix.report-directory }}/client-gametest.*
-            ${{ matrix.run-directory }}/logs/
-            ${{ matrix.run-directory }}/crash-reports/
-          if-no-files-found: warn
+            projects/${{ matrix.module }}/versions/${{ matrix.game }}/build/test-results/client-gametest.*
+            projects/${{ matrix.module }}/versions/${{ matrix.game }}/run/client-gametest/logs/
+            projects/${{ matrix.module }}/versions/${{ matrix.game }}/run/client-gametest/crash-reports/
+          if-no-files-found: error

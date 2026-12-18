@@ -43,6 +43,13 @@ class AutomaticRewardBoxBlockEntity(
     }
 
     private var items = NonNullList.withSize(SIZE, ItemStack.EMPTY)
+
+    //? if >=1.21 {
+    /*override fun getItems() = items
+    override fun setItems(stacks: NonNullList<ItemStack>) {
+        items = stacks
+    }
+    *///?}
     private var processing = false
     override var ownerPlayerUUID: UUID? = null
     override var player: Player?
@@ -93,17 +100,30 @@ class AutomaticRewardBoxBlockEntity(
     override fun canPlaceItemThroughFace(slot: Int, stack: ItemStack, direction: Direction?): Boolean = canPlaceItem(slot, stack)
     override fun canTakeItemThroughFace(slot: Int, stack: ItemStack, direction: Direction): Boolean = slot >= PAYMENT_SLOTS
 
+    //? if >=1.21 {
+    /*override fun loadAdditional(tag: CompoundTag, registries: net.minecraft.core.HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
+        items = NonNullList.withSize(SIZE, ItemStack.EMPTY)
+        net.minecraft.world.ContainerHelper.loadAllItems(tag.getCompound(ITEMS_KEY), items, registries)
+    *///?} else {
     override fun load(tag: CompoundTag) {
         super.load(tag)
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY)
         net.minecraft.world.ContainerHelper.loadAllItems(tag.getCompound(ITEMS_KEY), items)
+        //?}
         selectedTradeId = ResourceLocation.tryParse(tag.getString(SELECTED_TRADE_KEY))
         ownerPlayerUUID = if (tag.hasUUID(OWNER_KEY)) tag.getUUID(OWNER_KEY) else null
     }
 
+    //? if >=1.21 {
+    /*override fun saveAdditional(tag: CompoundTag, registries: net.minecraft.core.HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
+        tag.put(ITEMS_KEY, CompoundTag().also { net.minecraft.world.ContainerHelper.saveAllItems(it, items, registries) })
+    *///?} else {
     override fun saveAdditional(tag: CompoundTag) {
         super.saveAdditional(tag)
         tag.put(ITEMS_KEY, CompoundTag().also { net.minecraft.world.ContainerHelper.saveAllItems(it, items) })
+        //?}
         selectedTradeId?.let { tag.putString(SELECTED_TRADE_KEY, it.toString()) }
         ownerPlayerUUID?.let { tag.putUUID(OWNER_KEY, it) }
     }
