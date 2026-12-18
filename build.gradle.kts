@@ -41,10 +41,10 @@ subprojects {
     if (path != core) evaluationDependsOn(core)
     tasks.withType<ProcessResources>().configureEach { dependsOn("stonecutterGenerate", "$core:stonecutterGenerate") }
     tasks.withType<Jar>().configureEach { dependsOn("stonecutterGenerate", "$core:stonecutterGenerate") }
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        compilerOptions.languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
-        compilerOptions.apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
-        compilerOptions.freeCompilerArgs.add("-Xsuppress-version-warnings")
+    // Gradle's internal group must not change Kotlin module metadata or JVM method names.
+    val archiveName = base.archivesName
+    tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileKotlin") {
+        compilerOptions.moduleName.set(archiveName.map { "${mavenGroup}_$it" })
     }
     if (path != core) {
         afterEvaluate {
