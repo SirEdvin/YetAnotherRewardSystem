@@ -9,6 +9,7 @@ plugins {
 
 val modVersion: String by extra
 val minecraftVersion: String by extra
+val commonProject = project(":core:$minecraftVersion")
 val modBaseName: String by extra
 val testiariumFabric = (dependencies.create("site.siredvin:testiarium-fabric-1.20.1:${libs.versions.testiarium.get()}") as ExternalModuleDependency).apply {
     isTransitive = false
@@ -21,9 +22,9 @@ baseShaking {
 }
 
 fabricShaking {
-    commonProjectName.set("core")
+    commonProjectName.set("core:$minecraftVersion")
     createRefmap.set(true)
-    accessWidener.set(project(":core").file("src/main/resources/yars.accesswidener"))
+    accessWidener.set(rootProject.file("projects/core/src/main/resources/yars.accesswidener"))
     extraVersionMappings.set(
         mapOf(
             "forgeconfigapiport" to "forgeconfigapirt",
@@ -35,15 +36,15 @@ fabricShaking {
 }
 
 val testMod = sourceSets.create("testMod") {
-    resources.srcDir(project(":core").file("src/testMod/resources"))
+    resources.srcDir(commonProject.sourceSets["testMod"].resources)
     compileClasspath += sourceSets.main.get().compileClasspath
     compileClasspath += sourceSets.main.get().output
-    compileClasspath += project(":core").sourceSets.main.get().output
-    compileClasspath += project(":core").sourceSets["testMod"].output
+    compileClasspath += commonProject.sourceSets.main.get().output
+    compileClasspath += commonProject.sourceSets["testMod"].output
     runtimeClasspath += sourceSets.main.get().runtimeClasspath
     runtimeClasspath += sourceSets.main.get().output
-    runtimeClasspath += project(":core").sourceSets.main.get().output
-    runtimeClasspath += project(":core").sourceSets["testMod"].output
+    runtimeClasspath += commonProject.sourceSets.main.get().output
+    runtimeClasspath += commonProject.sourceSets["testMod"].output
 }
 
 net.fabricmc.loom.configuration.RemapConfigurations.setupForSourceSet(project, testMod)
@@ -86,10 +87,11 @@ loom {
     mods {
         register("yars_testmod") {
             sourceSet(testMod)
-            sourceSet(project(":core").sourceSets["testMod"])
+            sourceSet(commonProject.sourceSets["testMod"])
         }
     }
     runs {
+        named("server") { runDir("run/server") }
         create("clientGameTest") {
             client()
             source(testMod)

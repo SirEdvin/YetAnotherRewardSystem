@@ -61,8 +61,14 @@ class DebugShopTradesTest {
         val token = trade("shared/token_source").resolve(0)!!.result
         assertTrue(ItemStack.isSameItemSameTags(token, trade("shared/token_exchange").resolve(0)!!.firstCost))
         assertFalse(ItemStack.isSameItemSameTags(token, ItemStack(Items.PAPER)))
+        //? if >=1.21 {
+        /*val data = net.minecraft.core.component.DataComponents.CUSTOM_DATA
+        net.minecraft.world.item.component.CustomData.update(data, token) { it.putString("yars_debug_token", "mutated") }
+        assertEquals("reward", trade("shared/token_source").resolve(0)!!.result.get(data)!!.copyTag().getString("yars_debug_token"))
+        *///?} else {
         token.orCreateTag.putString("yars_debug_token", "mutated")
         assertEquals("reward", trade("shared/token_source").resolve(0)!!.result.tag!!.getString("yars_debug_token"))
+        //?}
     }
 
     @Test

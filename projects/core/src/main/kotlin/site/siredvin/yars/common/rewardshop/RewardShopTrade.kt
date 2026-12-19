@@ -3,6 +3,7 @@ package site.siredvin.yars.common.rewardshop
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.trading.MerchantOffer
 import site.siredvin.yars.common.block.RewardShopTarget
 
 fun interface RewardShopStackResolver {
@@ -25,7 +26,19 @@ data class ResolvedRewardShopTrade(
     val result: ItemStack,
     val firstCost: ItemStack,
     val secondCost: ItemStack?,
-)
+) {
+    //? if >=1.21 {
+    /*private fun cost(stack: ItemStack) = net.minecraft.world.item.trading.ItemCost(
+        stack.itemHolder,
+        stack.count,
+        net.minecraft.core.component.DataComponentPredicate.allOf(stack.components),
+    )
+
+    fun offer() = MerchantOffer(cost(firstCost), java.util.Optional.ofNullable(secondCost?.let(::cost)), result, 0, 1, 0, 0f)
+    *///?} else {
+    fun offer() = MerchantOffer(firstCost, secondCost ?: ItemStack.EMPTY, result, 0, 1, 0, 0f)
+    //?}
+}
 
 class RewardShopTrade(
     val id: ResourceLocation,

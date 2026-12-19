@@ -124,5 +124,5 @@ class RewardShopTradeTest {
         }
     }
 
-    private fun id(value: String) = ResourceLocation(value)
+    private fun id(value: String) = requireNotNull(ResourceLocation.tryParse(value))
 }

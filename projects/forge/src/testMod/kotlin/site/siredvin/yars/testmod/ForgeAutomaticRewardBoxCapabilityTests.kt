@@ -7,7 +7,6 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraftforge.common.capabilities.ForgeCapabilities
 import site.siredvin.testiarium.api.ClientGameTest
 import site.siredvin.testiarium.api.TestGroup
 import site.siredvin.testiarium.api.TestTags
@@ -23,7 +22,7 @@ object ForgeAutomaticRewardBoxCapabilityTests {
     @ClientGameTest(template = "empty")
     @TestGroup(TestTags.CLIENT)
     fun simulationAndCommit(helper: GameTestHelper) = helper.immediate {
-        val boxId = ResourceLocation("yars_test:automatic_reward_box")
+        val boxId = ResourceLocation("yars_test", "automatic_reward_box")
         val tradeId = ResourceLocation("yars_test", "forge_capability_${UUID.randomUUID().toString().replace("-", "")}")
         val pos = helper.absolutePos(BlockPos(1, 1, 1))
         helper.level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.get(boxId).defaultBlockState())
@@ -37,7 +36,11 @@ object ForgeAutomaticRewardBoxCapabilityTests {
             replaceTrades { true }
         }
         check(box.selectTrade(player, tradeId))
-        val handler = box.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow { IllegalStateException("Missing item capability") }
+        //? if >=1.21 {
+        /*val handler = checkNotNull(helper.level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, pos, Direction.UP))
+        *///?} else {
+        val handler = box.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElseThrow { IllegalStateException("Missing item capability") }
+        //?}
         val history = RewardShopTradeHistory.get(helper.level)
 
         check(handler.insertItem(0, ItemStack(Items.EMERALD, 2), true).isEmpty)

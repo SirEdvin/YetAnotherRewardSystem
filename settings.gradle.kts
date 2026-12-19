@@ -46,14 +46,33 @@ pluginManagement {
     }
 }
 
-val minecraftVersion: String by settings
-rootProject.name = "YetAnotherRewardSystem $minecraftVersion"
+plugins {
+    id("dev.kikugie.stonecutter") version "0.9.8"
+}
+
+rootProject.name = "YetAnotherRewardSystem"
 
 include(":core")
 include(":forge")
 include(":fabric")
 
-
 for (project in rootProject.children) {
     project.projectDir = file("projects/${project.name}")
+}
+
+val games = providers.gradleProperty("maintainedMinecraftVersions").get().split(',')
+stonecutter {
+    create("core", "forge") {
+        versions(*games.toTypedArray())
+        vcsVersion = "1.20.1"
+    }
+    create("fabric") {
+        versions("1.20.1")
+        vcsVersion = "1.20.1"
+    }
+}
+
+for (game in games) {
+    val node = project(":forge:$game")
+    node.buildFileName = rootDir.resolve("gradle/forge-$game.gradle.kts").relativeTo(node.projectDir).path
 }

@@ -6,7 +6,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.gametest.framework.GameTestAssertException
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.MerchantMenu
 import net.minecraft.world.item.ItemStack
@@ -259,14 +258,18 @@ object YarsTests {
     }
 }
 
-private fun useShopBlock(player: net.minecraft.world.entity.player.Player, shopPos: BlockPos) {
+internal fun useShopBlock(player: net.minecraft.world.entity.player.Player, shopPos: BlockPos) {
     val state = player.level().getBlockState(shopPos)
+    //? if >=1.21 {
+    /*state.useWithoutItem(player.level(), player, BlockHitResult(Vec3.atCenterOf(shopPos), Direction.UP, shopPos, false))
+    *///?} else {
     state.use(
         player.level(),
         player,
-        InteractionHand.MAIN_HAND,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
         BlockHitResult(Vec3.atCenterOf(shopPos), Direction.UP, shopPos, false),
     )
+    //?}
 }
 
 private fun completeTrade(menu: MerchantMenu, player: net.minecraft.world.entity.player.Player, payment: ItemStack) {

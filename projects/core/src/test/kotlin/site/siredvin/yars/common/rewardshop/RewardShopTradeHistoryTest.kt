@@ -11,7 +11,7 @@ import java.util.UUID
 class RewardShopTradeHistoryTest {
     private val firstPlayer = UUID.fromString("11111111-1111-1111-1111-111111111111")
     private val secondPlayer = UUID.fromString("abcdefab-cdef-abcd-efab-cdefabcdefab")
-    private val trade = ResourceLocation("test:shared")
+    private val trade = ResourceLocation("test", "shared")
 
     @Test
     fun `isolates players while sharing one trade count across boxes`() {
@@ -46,8 +46,8 @@ class RewardShopTradeHistoryTest {
 
         assertEquals(4, history.completed(firstPlayer, trade))
         assertEquals(0, history.completed(secondPlayer, trade))
-        assertEquals(0, history.completed(firstPlayer, ResourceLocation("test:negative")))
-        assertEquals(0, history.completed(firstPlayer, ResourceLocation("test:malformed")))
+        assertEquals(0, history.completed(firstPlayer, ResourceLocation("test", "negative")))
+        assertEquals(0, history.completed(firstPlayer, ResourceLocation("test", "malformed")))
         assertEquals(0, RewardShopTradeHistory.load(CompoundTag().apply { put("shops", CompoundTag()) }).completed(firstPlayer, trade))
     }
 
@@ -70,7 +70,7 @@ class RewardShopTradeHistoryTest {
 
         val loaded = RewardShopTradeHistory.load(history.save(CompoundTag()))
         assertEquals(Int.MAX_VALUE, loaded.completed(firstPlayer, trade))
-        assertEquals(0, loaded.completed(firstPlayer, ResourceLocation("test:other")))
+        assertEquals(0, loaded.completed(firstPlayer, ResourceLocation("test", "other")))
     }
 
     private fun playerTrades(tradeId: String, count: Int) = CompoundTag().apply {

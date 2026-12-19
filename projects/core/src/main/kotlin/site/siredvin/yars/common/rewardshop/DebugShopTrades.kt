@@ -32,7 +32,12 @@ object DebugShopTrades {
     }
 
     fun token() = ItemStack(Items.PAPER).apply {
+        //? if >=1.21 {
+        /*net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, this) { it.putString("yars_debug_token", "reward") }
+        set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Debug Reward Token"))
+        *///?} else {
         orCreateTag.putString("yars_debug_token", "reward")
         setHoverName(Component.literal("Debug Reward Token"))
+        //?}
     }
 }

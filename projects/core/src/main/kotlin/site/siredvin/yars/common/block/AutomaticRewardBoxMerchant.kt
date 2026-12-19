@@ -62,7 +62,7 @@ class AutomaticRewardBoxMerchant(
                 YarsCore.LOGGER.error("Skipping invalid automatic reward box trade ${trade.id}", exception)
                 null
             } ?: return@forEach
-            val offer = MerchantOffer(resolved.firstCost, resolved.secondCost ?: ItemStack.EMPTY, resolved.result, 0, 1, 0, 0f)
+            val offer = resolved.offer()
             offers += offer
             trades[offer] = trade.id
         }

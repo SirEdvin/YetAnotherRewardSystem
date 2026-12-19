@@ -17,9 +17,14 @@ class RewardShopTradeHistory internal constructor(
         internal const val TRADES_KEY = "Trades"
         private const val VERSION = 1
 
+        @Suppress("TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS") // NeoForge allows null for mod data without a vanilla fixer.
         fun get(level: ServerLevel): RewardShopTradeHistory = level.server.overworld().dataStorage.computeIfAbsent(
+            //? if >=1.21 {
+            /*Factory({ RewardShopTradeHistory() }, { tag, _ -> load(tag) }, null),
+            *///?} else {
             ::load,
             ::RewardShopTradeHistory,
+            //?}
             FILE_ID,
         )
 
@@ -50,7 +55,12 @@ class RewardShopTradeHistory internal constructor(
         setDirty()
     }
 
+    //? if >=1.21 {
+    /*override fun save(tag: CompoundTag, registries: net.minecraft.core.HolderLookup.Provider) = save(tag)
+    fun save(tag: CompoundTag): CompoundTag {
+    *///?} else {
     override fun save(tag: CompoundTag): CompoundTag {
+        //?}
         tag.putInt(VERSION_KEY, VERSION)
         tag.put(
             PLAYERS_KEY,

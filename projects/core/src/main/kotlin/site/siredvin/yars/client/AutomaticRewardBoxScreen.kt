@@ -16,7 +16,7 @@ class AutomaticRewardBoxScreen(
 ) : MerchantScreen(menu, inventory, title) {
     companion object {
         @Suppress("DEPRECATION")
-        private val CONTAINER_TEXTURE = ResourceLocation("textures/gui/container/generic_54.png")
+        private val CONTAINER_TEXTURE = ResourceLocation("minecraft", "textures/gui/container/generic_54.png")
     }
 
     override fun renderBg(graphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {

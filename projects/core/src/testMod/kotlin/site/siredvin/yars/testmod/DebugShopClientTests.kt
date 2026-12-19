@@ -42,15 +42,16 @@ object DebugShopClientTests {
         lateinit var player: ServerPlayer
         lateinit var box: AutomaticRewardBoxBlockEntity
         thenExecute {
-            val loader = if (System.getProperty("testiarium.gametest-report").contains("/fabric/")) "fabric" else "forge"
-            System.setProperty("testiarium.screenshots", "/tmp/yars-debug-client/$loader")
-            java.io.File(System.getProperty("testiarium.screenshots")).mkdirs()
             player = helper.level.randomPlayer as ServerPlayer
             player.closeContainer()
             player.inventory.clearContent()
             player.setGameMode(GameType.CREATIVE)
             for (shop in listOf(DebugShops.MANUAL_ID, DebugShops.AUTOMATIC_ID)) {
+                //? if >=1.21 {
+                /*player.server.commands.performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "give @s $shop")
+                *///?} else {
                 check(player.server.commands.performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "give @s $shop") == 1)
+                //?}
                 check(player.inventory.contains(ItemStack(BuiltInRegistries.ITEM.get(shop))))
             }
             player.connection.teleport(manualPos.x + 1.5, manualPos.y + 1.0, manualPos.z + 3.5, 180f, 15f)
@@ -128,7 +129,16 @@ object DebugShopClientTests {
             open(player, automaticPos)
             check(player.containerMenu is AutomaticRewardBoxMenu)
         }
-        thenIdle(5)
+        // A burst of manual purchases can leave the client several menus behind the server.
+        val client = net.minecraft.client.Minecraft.getInstance()
+        var opened: java.util.concurrent.CompletableFuture<Boolean>? = null
+        thenWaitUntil {
+            check(player.containerMenu is AutomaticRewardBoxMenu) { "Server closed the automatic box before synchronization" }
+            if (opened?.getNow(false) != true) {
+                if (opened?.isDone != false) opened = client.submit<Boolean> { client.player?.containerMenu is AutomaticRewardBoxMenu }
+                throw net.minecraft.gametest.framework.GameTestAssertException("Waiting for the automatic reward box menu")
+            }
+        }
         thenOnClient {
             check(this.player?.containerMenu is AutomaticRewardBoxMenu)
             check(screen?.title?.string == "Debug Automatic Reward Box")
@@ -197,7 +207,7 @@ object DebugShopClientTests {
     }
 
     private fun open(player: ServerPlayer, pos: BlockPos) {
-        player.level().getBlockState(pos).use(player.level(), player, InteractionHand.MAIN_HAND, BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false))
+        useShopBlock(player, pos)
     }
 
     private fun purchase(player: ServerPlayer, pos: BlockPos, path: String) {
