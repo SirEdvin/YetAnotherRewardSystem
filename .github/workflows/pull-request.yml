@@ -25,13 +25,10 @@ jobs:
             21
             25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Report blocked target
-        run: echo 'Fabric 1.21.1 requires an official KubeJS runtime. These checks cover three loaders, not release readiness.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Check shared code and build available production jars
+      - name: Check shared code and verify all three production jars
         run: >-
           timeout --foreground 20m ./gradlew --no-daemon --stacktrace
-          :spotlessCheck :core:1.20.1:build :core:1.21.1:build
-          :fabric:1.20.1:build :forge:1.20.1:build :forge:1.21.1:build
+          :spotlessCheck :build :verifyReleaseAssets
           :core:1.20.1:testModClasses :core:1.21.1:testModClasses
           :fabric:1.20.1:testModClasses :forge:1.20.1:testModClasses :forge:1.21.1:testModClasses
       - name: Upload unit test reports

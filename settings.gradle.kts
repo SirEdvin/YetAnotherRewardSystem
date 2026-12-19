@@ -62,8 +62,12 @@ for (project in rootProject.children) {
 
 val games = providers.gradleProperty("maintainedMinecraftVersions").get().split(',')
 stonecutter {
-    create("core", "fabric", "forge") {
+    create("core", "forge") {
         versions(*games.toTypedArray())
+        vcsVersion = "1.20.1"
+    }
+    create("fabric") {
+        versions("1.20.1")
         vcsVersion = "1.20.1"
     }
 }
@@ -72,6 +76,3 @@ for (game in games) {
     val node = project(":forge:$game")
     node.buildFileName = rootDir.resolve("gradle/forge-$game.gradle.kts").relativeTo(node.projectDir).path
 }
-
-// Loom resolves mods during configuration. Isolate the missing upstream runtime from other nodes.
-project(":fabric:1.21.1").buildFileName = "blocked.gradle.kts"

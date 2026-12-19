@@ -6,7 +6,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.gametest.framework.GameTestAssertException
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.MerchantMenu
 import net.minecraft.world.item.ItemStack
@@ -267,7 +266,7 @@ internal fun useShopBlock(player: net.minecraft.world.entity.player.Player, shop
     state.use(
         player.level(),
         player,
-        InteractionHand.MAIN_HAND,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
         BlockHitResult(Vec3.atCenterOf(shopPos), Direction.UP, shopPos, false),
     )
     //?}

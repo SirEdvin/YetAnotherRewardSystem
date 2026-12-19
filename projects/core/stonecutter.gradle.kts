@@ -14,6 +14,6 @@ stonecutter parameters {
         replace("isChunkCompiled", "isSectionCompiled")
         replace("countRenderedChunks", "countRenderedSections")
         replace("hasRenderedAllChunks", "hasRenderedAllSections")
-        replace("Screen screen, String level, boolean customised, Runnable action", "net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess access, boolean customised, Runnable action, Runnable cancel")
+        replace("net.minecraft.client.gui.screens.Screen screen, String level, boolean customised, Runnable action", "net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess access, boolean customised, Runnable action, Runnable cancel")
     }
 }

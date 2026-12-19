@@ -12,7 +12,7 @@ import site.siredvin.yars.common.rewardshop.RewardShopTrades
 /*class RewardShopTradeEvent : dev.latvian.mods.kubejs.event.KubeEvent {
 *///?} else {
 class RewardShopTradeEvent : dev.latvian.mods.kubejs.event.EventJS() {
-    //?}
+//?}
     private val registration = DebugShopTrades.registration()
 
     fun trade(id: String): RewardShopTradeBuilder = registration.trade(id)

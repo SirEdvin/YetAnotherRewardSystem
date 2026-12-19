@@ -14,7 +14,6 @@ import net.minecraft.gametest.framework.GameTestInfo
 import net.minecraft.gametest.framework.GameTestListener
 import net.minecraft.gametest.framework.GameTestRegistry
 import net.minecraft.gametest.framework.GameTestRunner
-import net.minecraft.gametest.framework.GameTestTicker
 import net.minecraft.gametest.framework.GlobalTestReporter
 import net.minecraft.gametest.framework.MultipleTestTracker
 import net.minecraft.resources.ResourceLocation
@@ -28,7 +27,6 @@ import net.minecraft.world.level.GameRules
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.LevelSettings
 import net.minecraft.world.level.WorldDataConfiguration
-import net.minecraft.world.level.block.Rotation
 import net.minecraft.world.level.levelgen.WorldOptions
 import net.minecraft.world.level.levelgen.presets.WorldPresets
 import org.slf4j.LoggerFactory
@@ -199,9 +197,9 @@ object ClientTestHooks {
             GameTestRunner.runTestBatches(
                 GameTestRunner.groupTestsIntoBatches(GameTestRegistry.getAllTestFunctions()),
                 BlockPos(0, -60, 0),
-                Rotation.NONE,
+                net.minecraft.world.level.block.Rotation.NONE,
                 server.overworld(),
-                GameTestTicker.SINGLETON,
+                net.minecraft.gametest.framework.GameTestTicker.SINGLETON,
                 1,
             ),
         ).also {

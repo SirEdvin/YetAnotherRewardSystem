@@ -20,7 +20,7 @@ val games = providers.gradleProperty("maintainedMinecraftVersions").get().split(
 val config = subprojectShaking
 val mavenGroup: String by project
 subprojects {
-    if (name !in games || path == ":fabric:1.21.1") return@subprojects
+    if (name !in games) return@subprojects
     val game = name
     extra["minecraftVersion"] = game
     config.javaVersion.set(if (game == "1.20.1") JavaVersion.VERSION_17 else JavaVersion.VERSION_21)
@@ -85,8 +85,9 @@ spotless {
     kotlinGradle { target("*.gradle.kts", "gradle/*.gradle.kts", "projects/*/*.gradle.kts") }
 }
 
+val productionNodes = listOf(":fabric:1.20.1", ":forge:1.20.1", ":forge:1.21.1")
 tasks.named("build") {
-    dependsOn(games.flatMap { game -> listOf("core", "fabric", "forge").map { ":$it:$game:build" } })
+    dependsOn(games.map { ":core:$it:build" }, productionNodes.map { "$it:build" })
 }
 
 githubShaking {
@@ -105,26 +106,23 @@ githubRelease {
     overwrite.set(false)
     allowUploadToExisting.set(false)
     gradle.projectsEvaluated {
-        for (game in games) {
-            val fabric = project(":fabric:$game")
-            if ("requireKubeJS" !in fabric.tasks.names) releaseAssets.from(fabric.tasks.named("remapJar"))
-            releaseAssets.from(project(":forge:$game").tasks.named(if (game == "1.20.1") "reobfJar" else "jar"))
-        }
+        releaseAssets.from(project(":fabric:1.20.1").tasks.named("remapJar"))
+        releaseAssets.from(project(":forge:1.20.1").tasks.named("reobfJar"))
+        releaseAssets.from(project(":forge:1.21.1").tasks.named("jar"))
     }
 }
 
 val verifyReleaseAssets = tasks.register("verifyReleaseAssets") {
     val assets = githubRelease.releaseAssets
     val version = providers.gradleProperty("modVersion").get()
-    val expected = games.flatMap { game ->
-        listOf("fabric", "forge").map { loader ->
-            project(":$loader:$game").layout.buildDirectory.file("libs/yars-$loader-$game-$version.jar").get().asFile
-        }
+    val expected = productionNodes.map { node ->
+        val target = project(node)
+        target.layout.buildDirectory.file("libs/yars-${target.parent!!.name}-${target.name}-$version.jar").get().asFile
     }.toSet()
     inputs.files(assets)
     doLast {
-        check(assets.files.size == 4 && assets.files == expected && assets.files.all { it.length() > 0 }) {
-            "Expected four production JARs. Missing: ${expected - assets.files}; unexpected: ${assets.files - expected}"
+        check(assets.files.size == 3 && assets.files == expected && assets.files.all { it.length() > 0 }) {
+            "Expected three production JARs. Missing: ${expected - assets.files}; unexpected: ${assets.files - expected}"
         }
     }
 }
